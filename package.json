@@ -1,0 +1,27 @@
+{
+  "name": "sankeymatic-cli",
+  "version": "1.0.0",
+  "description": "Command-line tool to generate Sankey diagram PNG files from source code",
+  "main": "cli.js",
+  "bin": {
+    "sankeymatic": "./cli.js"
+  },
+  "scripts": {
+    "test": "node cli.js examples/budget.txt output.png"
+  },
+  "keywords": [
+    "sankey",
+    "diagram",
+    "visualization",
+    "cli",
+    "png"
+  ],
+  "author": "SankeyMATIC CLI",
+  "license": "GPL-3.0",
+  "dependencies": {
+    "puppeteer": "^22.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

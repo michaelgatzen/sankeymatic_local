@@ -1,0 +1,68 @@
+
+// === Nodes and Flows ===
+
+N0: Input cells [131336] N1: GEX passing cells
+N0: Input cells [32117] Empty droplets
+N1: GEX passing cells [103821] N2: Guide containing passing cells
+N1: GEX passing cells [27515] Cells with no guide reads
+N2: Guide containing passing cells [52428] N3: Guide assignment passing cells
+N2: Guide containing passing cells [51393] Cells with no valid guide assignment
+
+:N0: Input cells #777777
+:Empty droplets #aaaaaa
+:Cells with no guide reads #aaaaaa
+:Cells with no valid guide assignment #aaaaaa
+
+// === Settings ===
+
+size w 1200
+h 600
+margin l 12
+r 12
+t 18
+b 20
+bg color #ffffff
+transparent N
+node w 12
+h 50
+spacing 34.5
+border 0
+theme none
+color #006db6
+opacity 1
+flow curvature 0.5
+inheritfrom target
+color #999999
+opacity 0.45
+layout order exact
+justifyorigins N
+justifyends N
+reversegraph N
+attachincompletesto nearest
+labels color #000000
+hide N
+highlight 0.35
+fontface sans-serif
+linespacing 0.2
+relativesize 110
+magnify 100
+labelname appears Y
+size 16
+weight 400
+labelvalue appears Y
+fullprecision Y
+position below
+weight 400
+labelposition autoalign -1
+scheme auto
+first before
+breakpoint 6
+value format ',.'
+prefix ''
+suffix ''
+themeoffset a 6
+b 0
+c 0
+d 0
+meta mentionsankeymatic N
+listimbalances Y

@@ -1,0 +1,16 @@
+// Simple Budget Example
+Wages [1500] Budget
+Other [250] Budget
+
+Budget [450] Taxes
+Budget [420] Housing
+Budget [400] Food
+Budget [255] Transportation
+
+// Set Budget node color
+:Budget #057
+
+// Single flow with custom color
+Budget [160] Other Necessities #606
+
+Budget [115] Savings

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<title>SankeyMATIC CLI Renderer</title>
+<style>
+body { margin: 0; padding: 0; font-family: sans-serif; }
+#chart { display: block; margin: 0 auto; }
+#png_preview { display: none; }
+.svg_background_white { fill: #fff; }
+.svg_background_black { fill: #000; }
+.svg_background_t { fill: none; }
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/canvg@3/lib/umd.js" crossorigin="anonymous"></script>
+<script defer src="constants.js"></script>
+<script defer src="sankey.js"></script>
+<script defer src="lz-string.min.js"></script>
+<script defer src="sankeymatic.js"></script>
+<script>
+// Minimal setup for CLI rendering
+window.setDiagramSize = function(width, height) {
+  const chart = document.getElementById('chart');
+  if (chart) {
+    chart.style.width = width + 'px';
+    chart.style.height = height + 'px';
+  }
+};
+
+// Wait for all scripts to load
+document.addEventListener('DOMContentLoaded', function() {
+  console.log('CLI renderer loaded');
+});
+</script>
+</head>
+<body>
+
+<div id="chart" style="width: 960px; height: 600px;">
+  <svg id="sankey_svg"></svg>
+  <svg id="svg_scratch" style="position: absolute; left: -9999px; top: -9999px;"></svg>
+</div>
+
+<canvas id="png_preview"></canvas>
+
+<!-- Hidden form elements needed by sankeymatic.js -->
+<form id="skm_form" style="display: none;">
+  <textarea id="flows_in"></textarea>
+  
+  <!-- Size controls -->
+  <input type="range" id="size_w" value="960" min="50" max="99999">
+  <input type="range" id="size_h" value="600" min="50" max="99999">
+  
+  <!-- Margin controls -->
+  <input type="number" id="margin_l" value="12" min="0">
+  <input type="number" id="margin_r" value="12" min="0">
+  <input type="number" id="margin_t" value="18" min="0">
+  <input type="number" id="margin_b" value="20" min="0">
+  
+  <!-- Node controls -->
+  <input type="range" id="node_w" value="10" min="1" max="999">
+  <input type="range" id="node_h" value="50" min="1" max="999">
+  <input type="range" id="node_spacing" value="85" min="1" max="999">
+  <select id="node_border"><option value="0">0</option></select>
+  <input type="text" id="node_theme" value="a">
+  <input type="range" id="node_theme_a_offset" value="0" min="0" max="99">
+  <input type="range" id="node_theme_b_offset" value="0" min="0" max="99">
+  <input type="range" id="node_theme_c_offset" value="0" min="0" max="99">
+  <input type="range" id="node_theme_d_offset" value="0" min="0" max="99">
+  <input type="range" id="themeoffset_a" value="0" min="0" max="99">
+  <input type="range" id="themeoffset_b" value="0" min="0" max="99">
+  <input type="range" id="themeoffset_c" value="0" min="0" max="99">
+  <input type="range" id="themeoffset_d" value="0" min="0" max="99">
+  <input type="range" id="node_opacity" value="1.0" min="0" max="1" step="0.01">
+  
+  <!-- Flow controls -->
+  <input type="range" id="flow_curvature" value="0.5" min="0" max="1" step="0.01">
+  <input type="radio" name="flow_inheritfrom" id="flow_inheritfrom_source" value="source" checked>
+  <input type="radio" name="flow_inheritfrom" id="flow_inheritfrom_target" value="target">
+  <input type="radio" name="flow_inheritfrom" id="flow_inheritfrom_outside" value="outside-in">
+  <input type="radio" name="flow_inheritfrom" id="flow_inheritfrom_none" value="none">
+  <select id="flow_colormode"><option value="source">source</option></select>
+  <input type="text" id="flow_theme" value="a">
+  <input type="range" id="flow_theme_a_offset" value="0" min="0" max="99">
+  <input type="range" id="flow_theme_b_offset" value="0" min="0" max="99">
+  <input type="range" id="flow_theme_c_offset" value="0" min="0" max="99">
+  <input type="range" id="flow_theme_d_offset" value="0" min="0" max="99">
+  <input type="range" id="flow_opacity" value="0.45" min="0" max="1" step="0.01">
+  
+  <!-- Label controls -->
+  <select id="labels_outof"><option value="9999">9999</option></select>
+  <input type="checkbox" id="labelname_appears" value="y" checked>
+  <input type="checkbox" id="labelvalue_appears" value="y" checked>
+  <input type="text" id="labelname_size" value="14">
+  <input type="text" id="labelvalue_size" value="10">
+  <input type="range" id="labelname_weight" value="400" min="100" max="700">
+  <input type="range" id="labelvalue_weight" value="400" min="100" max="700">
+  <input type="range" id="labels_relativesize" value="110" min="50" max="150">
+  <input type="range" id="labels_magnify" value="100" min="50" max="150">
+  <input type="range" id="labels_linespacing" value="0.2" min="0" max="1" step="0.05">
+  <input type="range" id="labels_highlight" value="0.75" min="0" max="0.9" step="0.05">
+  <input type="checkbox" id="labels_hide" value="0">
+  <input type="text" id="value_format" value="">
+  <input type="text" id="value_prefix" value="">
+  <input type="text" id="value_suffix" value="">
+  <input type="checkbox" id="labelvalue_fullprecision" value="1" checked>
+  
+  <!-- Label position controls -->
+  <input type="radio" name="labelposition_scheme" id="label_scheme_auto" value="auto" checked>
+  <input type="radio" name="labelposition_scheme" id="label_scheme_perstage" value="per_stage">
+  <input type="range" id="labelposition_autoalign" value="0" min="-1" max="1">
+  <input type="range" id="labelposition_breakpoint" value="4" min="2" max="9999">
+  <input type="radio" name="labelposition_first" id="label_first_before" value="before" checked>
+  <input type="radio" name="labelposition_first" id="label_first_after" value="after">
+  <input type="radio" name="labelvalue_position" id="labelvalue_after" value="after">
+  <input type="radio" name="labelvalue_position" id="labelvalue_below" value="below" checked>
+  <input type="radio" name="labelvalue_position" id="labelvalue_before" value="before">
+  <input type="radio" name="labelvalue_position" id="labelvalue_above" value="above">
+  
+  <!-- Layout controls -->
+  <select id="layout_order"><option value="automatic">automatic</option></select>
+  <select id="layout_justifyorigins"><option value="0">0</option></select>
+  <select id="layout_justifyends"><option value="0">0</option></select>
+  <input type="radio" name="layout_attachincompletesto" id="layout_attachto_leading" value="leading">
+  <input type="radio" name="layout_attachincompletesto" id="layout_attachto_trailing" value="trailing">
+  <input type="radio" name="layout_attachincompletesto" id="layout_attachto_nearest" value="nearest" checked>
+  <select id="layout_reversegraph"><option value="0">0</option></select>
+  
+  <!-- Background/Meta controls -->
+  <input type="text" id="bg_color" value="#ffffff">
+  <input type="checkbox" id="bg_transparent" value="n">
+  <input type="checkbox" id="meta_mentionsankeymatic" value="y" checked>
+  <input type="checkbox" id="meta_listimbalances" value="y" checked>
+  
+  <!-- Other missing controls -->
+  <input type="text" id="labels_color" value="#000000">
+  <select id="labels_fontface">
+    <option value="sans-serif" selected>sans-serif</option>
+    <option value="monospace">monospace</option>
+    <option value="serif">serif</option>
+  </select>
+  <input type="text" id="node_color" value="#888888">
+  <input type="text" id="flow_color" value="#999999">
+  <input type="number" id="labelvalue_size" value="10" min="6">
+  
+  <!-- Internal settings -->
+  <input type="number" id="internal_iterations" value="25" min="0" max="50">
+  <input type="checkbox" id="internal_revealshadows" value="n">
+  
+  <!-- Dummy buttons for export (not used in CLI, but referenced in code) -->
+  <button id="save_as_png_1x"></button>
+  <button id="save_as_png_2x"></button>
+  <button id="save_as_png_4x"></button>
+  <button id="save_as_png_6x"></button>
+  <button id="reset_all_moved_nodes"></button>
+  
+  <!-- Display elements -->
+  <div id="size_w_val"></div>
+  <div id="size_h_val"></div>
+  <div id="node_w_val"></div>
+  <div id="node_h_val"></div>
+  <div id="node_spacing_val"></div>
+  <div id="node_opacity_val"></div>
+  <div id="flow_curvature_val"></div>
+  <div id="flow_inheritfrom_val"></div>
+  <div id="flow_opacity_val"></div>
+  <div id="labelname_appears_val"></div>
+  <div id="labelvalue_appears_val"></div>
+  <div id="labelname_weight_val"></div>
+  <div id="labelvalue_weight_val"></div>
+  <div id="labels_relativesize_val"></div>
+  <div id="labels_magnify_val"></div>
+  <div id="labels_linespacing_val"></div>
+  <div id="labels_highlight_val"></div>
+  <div id="labelposition_autoalign_val"></div>
+  <div id="labelposition_breakpoint_val"></div>
+  
+  <!-- Theme guides -->
+  <div id="theme_a_guide"></div>
+  <div id="theme_a_label"></div>
+  <div id="theme_b_guide"></div>
+  <div id="theme_b_label"></div>
+  <div id="theme_c_guide"></div>
+  <div id="theme_c_label"></div>
+  <div id="theme_d_guide"></div>
+  <div id="theme_d_label"></div>
+  
+  <!-- Messages (required by sankeymatic.js) -->
+  <div id="issue_messages"></div>
+  <div id="imbalance_messages"></div>
+  <div id="imbalances_area"></div>
+  <div id="totals_area"></div>
+  <div id="info_messages"></div>
+  <div id="scale_figures"></div>
+  <div id="console_area" style="display: none;">
+    <div id="console_lines"></div>
+  </div>
+  
+  <!-- Datalists for range inputs -->
+  <datalist id="tick100"><option value="100"></option></datalist>
+  <datalist id="tick400"><option value="400"></option></datalist>
+  <datalist id="tick-align">
+    <option value="-1"></option>
+    <option value="0"></option>
+    <option value="1"></option>
+  </datalist>
+  <datalist id="tick-stages">
+    <option value="2"></option>
+    <option value="3"></option>
+    <option value="4"></option>
+    <option value="5"></option>
+    <option value="6"></option>
+  </datalist>
+</form>
+
+</body>
+</html>

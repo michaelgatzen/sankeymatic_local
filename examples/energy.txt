@@ -1,0 +1,13 @@
+// Energy Flow Example
+Coal [33.1] Electricity
+Natural Gas [23.8] Electricity
+Nuclear [8.4] Electricity
+Hydro [2.5] Electricity
+Wind [1.8] Electricity
+Solar [0.9] Electricity
+
+Electricity [38.2] Residential
+Electricity [14.1] Commercial  
+Electricity [10.1] Industrial
+
+Oil [36.5] Transportation
