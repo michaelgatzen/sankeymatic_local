@@ -1,0 +1,38 @@
+name: sankeymatic
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  # Node.js runtime
+  - nodejs>=18
+  - npm
+  
+  # System libraries required by Puppeteer/Chrome
+  - glib
+  - nss
+  - nspr
+  - atk
+  - cups
+  - libxcomposite
+  - libxcursor
+  - libxdamage
+  - libxext
+  - libxfixes
+  - libxi
+  - libxrandr
+  - libxrender
+  - libxscrnsaver
+  - libxtst
+  - pango
+  - cairo
+  - alsa-lib
+  - gtk3
+  - expat
+  - mesa-libgbm
+  - libdrm
+  
+  # Fonts
+  - fonts-conda-ecosystem
+  
+  # Additional utilities
+  - ca-certificates
