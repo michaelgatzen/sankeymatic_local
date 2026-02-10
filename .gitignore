@@ -2,3 +2,7 @@ build/canvg/
 build/d3/
 build/working/
 node_modules/
+*.png
+output/
+test-*
+.DS_Store

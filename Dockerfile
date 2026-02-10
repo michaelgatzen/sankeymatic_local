@@ -1,5 +1,53 @@
-FROM httpd:2-alpine
+# SankeyMATIC CLI Docker Image
+FROM node:18-slim
 
-RUN echo "RedirectMatch ^/$ /build/" | tee -a /usr/local/apache2/conf/httpd.conf
+# Install dependencies for Puppeteer
+RUN apt-get update && apt-get install -y \
+    chromium \
+    fonts-liberation \
+    libasound2 \
+    libatk-bridge2.0-0 \
+    libatk1.0-0 \
+    libatspi2.0-0 \
+    libcups2 \
+    libdbus-1-3 \
+    libdrm2 \
+    libgbm1 \
+    libgtk-3-0 \
+    libnspr4 \
+    libnss3 \
+    libwayland-client0 \
+    libxcomposite1 \
+    libxdamage1 \
+    libxfixes3 \
+    libxkbcommon0 \
+    libxrandr2 \
+    xdg-utils \
+    --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
 
-COPY . /usr/local/apache2/htdocs
+# Set up app directory
+WORKDIR /app
+
+# Copy package files
+COPY package*.json ./
+
+# Install dependencies (Puppeteer will use system Chrome)
+ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true \
+    PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium
+
+RUN npm install --production
+
+# Copy application files
+COPY cli.js ./
+COPY build/ ./build/
+COPY examples/ ./examples/
+
+# Create output directory
+RUN mkdir -p /output
+
+# Set CLI as entrypoint
+ENTRYPOINT ["node", "/app/cli.js"]
+
+# Default: show help
+CMD []

@@ -1,0 +1,11 @@
+node_modules
+.git
+.gitignore
+*.md
+*.png
+*.txt
+.DS_Store
+output/
+test-*
+Dockerfile
+.dockerignore
