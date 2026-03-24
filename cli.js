@@ -69,8 +69,14 @@ async function generateDiagram() {
     // Launch headless browser
     console.log('Launching headless browser...');
     const browser = await puppeteer.launch({
+      executablePath: '/usr/bin/chromium',
       headless: 'new',
-      args: ['--no-sandbox', '--disable-setuid-sandbox']
+      args: [
+        '--no-sandbox',
+        '--disable-setuid-sandbox',
+        '--disable-crash-reporter',
+        '--disable-dev-shm-usage'
+      ]
     });
 
     const page = await browser.newPage();
